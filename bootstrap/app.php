@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use App\Support\Problem;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use App\Http\Middleware\AuthenticateJwt;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -16,6 +17,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+         $middleware->alias([
+            'jwt' => AuthenticateJwt::class,
+        ]);
         //
     })
     ->withExceptions(function (Exceptions $exceptions): void {
