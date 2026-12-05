@@ -11,6 +11,7 @@ class PesananClient
         $respons = Http::baseUrl(config('services.pesanan.url'))
             ->acceptJson()
             ->timeout(5)
+            ->withHeaders(array_filter(['Authorization' => request()->header('Authorization')]))
             ->get("/pesanan/{$id}");
 
         if ($respons->status() === 404) {
