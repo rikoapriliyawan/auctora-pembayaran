@@ -18,12 +18,14 @@ class Pembayaran extends Model
         'metode',
         'status',
         'dikonfirmasi_pada',
+        'rekening_snapshot',
     ];
 
     protected function casts(): array
     {
         return [
             'nominal' => 'integer',
+            'rekening_snapshot' => 'array',
             'dikonfirmasi_pada' => 'datetime',
         ];
     }

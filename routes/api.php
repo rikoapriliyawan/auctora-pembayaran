@@ -14,3 +14,4 @@ Route::prefix('v1')->group(function () {
         Route::post('/pembayaran/{id}/konfirmasi', [PembayaranController::class, 'konfirmasi'])->whereUuid('id');
     });
 });
+require __DIR__.'/transfer.php';

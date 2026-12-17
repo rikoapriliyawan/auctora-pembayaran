@@ -19,11 +19,14 @@ class RabbitMqPublisher implements EventPublisher
 
         // antrean penerima dibuat dan di-bind supaya pesan tidak hilang
         // meskipun layanan penerima belum menyala
-        foreach ($cfg['antrean'] as $antrean) {
+        foreach (array_unique([...$cfg['antrean'], 'pesanan.pembayaran_dikonfirmasi']) as $antrean) {
             $kanal->queue_declare($antrean, false, true, false, false);
             $kanal->queue_bind($antrean, $cfg['exchange'], 'pembayaran.dikonfirmasi');
         }
 
+        $kanal->confirm_select();
+        $nack = false;
+        $kanal->set_nack_handler(function () use (&$nack) { $nack = true; });
         $kanal->basic_publish(
             new AMQPMessage(json_encode($pesan, JSON_UNESCAPED_UNICODE), [
                 'content_type' => 'application/json',
@@ -33,7 +36,9 @@ class RabbitMqPublisher implements EventPublisher
             $routingKey
         );
 
+        $kanal->wait_for_pending_acks(10);
         $kanal->close();
         $koneksi->close();
+        if ($nack) throw new \RuntimeException("RabbitMQ menolak event.");
     }
 }
