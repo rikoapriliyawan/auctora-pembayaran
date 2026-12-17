@@ -38,9 +38,21 @@ class PembayaranController extends Controller
             'metode' => ['required', Rule::in(['transfer_bank'])],
         ]);
 
-        if ($pesanan->ambil($data['pesanan_id']) === null) {
+        $dataPesanan = $pesanan->ambil($data['pesanan_id']);
+
+        if ($dataPesanan === null) {
             return Problem::tidakDitemukan($request, 'Pesanan tidak ditemukan',
                 "Tidak ada pesanan dengan id {$data['pesanan_id']}.");
+        }
+
+
+        if (in_array($dataPesanan['status'] ?? null, ['dibatalkan', 'kedaluwarsa'], true)) {
+            return Problem::konflik(
+                $request,
+                'pesanan-tidak-aktif',
+                'Pesanan tidak aktif',
+                'Pesanan yang dibatalkan atau kedaluwarsa tidak dapat dibayar.'
+            );
         }
 
         if (Pembayaran::where('pesanan_id', $data['pesanan_id'])->exists()) {
@@ -97,6 +109,16 @@ class PembayaranController extends Controller
         if ($dataPesanan === null) {
             return Problem::tidakDitemukan($request, 'Pesanan tidak ditemukan',
                 "Tidak ada pesanan dengan id {$pembayaran->pesanan_id}.");
+        }
+
+
+        if (in_array($dataPesanan['status'] ?? null, ['dibatalkan', 'kedaluwarsa'], true)) {
+            return Problem::konflik(
+                $request,
+                'pesanan-tidak-aktif',
+                'Pesanan tidak aktif',
+                'Pesanan yang dibatalkan atau kedaluwarsa tidak dapat dibayar.'
+            );
         }
 
         $item = collect($dataPesanan['item'] ?? [])
